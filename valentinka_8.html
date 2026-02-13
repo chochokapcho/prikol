@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .container {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        .enter-btn {
+            background: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            color: #ff4d6d;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            z-index: 20;
+            position: relative;
+        }
+        .enter-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        .envelope-container {
+            position: relative;
+            display: inline-block;
+        }
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #ff4d6d;
+            margin: 50px auto;
+            cursor: pointer;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            z-index: 5;
+        }
+        .envelope:hover {
+            transform: scale(1.02);
+        }
+        .envelope:before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 50px solid #ff3355;
+        }
+        .envelope:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ff6b8b;
+            border-radius: 0 0 10px 10px;
+            z-index: -1;
+        }
+        .heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        .message {
+            display: none;
+            font-size: 36px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-top: 30px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .page {
+            display: none;
+        }
+        .active {
+            display: block;
+        }
+        
+        /* ===== ВАЖНО: ПЕРЕДЕЛАННЫЙ КОНТЕЙНЕР ДЛЯ ПАРЫ ===== */
+        .couple-wrapper {
+            position: relative;
+            width: 400px;
+            height: 150px;
+            margin: 30px auto 0;
+            /* НЕ задаем z-index здесь, чтобы дочерние элементы могли его контролировать */
+        }
+        
+        .couple-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 10; /* Это для фона, но сам контейнер не перекрывает */
+        }
+        
+        .boy, .girl {
+            position: absolute;
+            font-size: 60px;
+            bottom: 0;
+            transition: all 0.5s ease;
+            z-index: 20; /* Выше фона */
+        }
+        .boy {
+            left: 0;
+            animation: walkBoy 4s ease-in-out forwards;
+        }
+        .girl {
+            right: 0;
+            animation: walkGirl 4s ease-in-out forwards;
+        }
+        .boy-kiss, .girl-kiss {
+            position: absolute;
+            font-size: 70px;
+            opacity: 0;
+            transition: opacity 0.5s;
+            z-index: 30; /* Выше обычных персонажей */
+        }
+        .boy-kiss {
+            left: 150px;
+            bottom: 0;
+        }
+        .girl-kiss {
+            right: 150px;
+            bottom: 0;
+        }
+        .kiss-heart {
+            position: absolute;
+            left: 50%;
+            bottom: 50px;
+            transform: translateX(-50%);
+            font-size: 40px;
+            opacity: 0;
+            animation: kissHeart 1s infinite;
+            z-index: 40; /* Самый высокий */
+        }
+        
+        /* ===== КОНТЕЙНЕР ДЛЯ ВЗРЫВА (ВНУТРИ ПАРЫ, НО СЗАДИ) ===== */
+        .explosion-inner-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5; /* Ниже всех персонажей (у них 20-40) */
+            pointer-events: none;
+            overflow: visible;
+        }
+        
+        .explosion-heart-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 150px;
+            color: #ff3366;
+            text-shadow: 0 0 50px rgba(255, 51, 102, 0.8), 0 0 100px rgba(255, 255, 255, 0.5);
+            animation: explosion 1.5s ease-out forwards;
+            filter: drop-shadow(0 0 30px gold);
+        }
+        
+        .firework-heart-inner {
+            position: absolute;
+            font-size: 25px;
+            animation: firework 1s ease-out forwards;
+        }
+        
+        .explosion-flash-inner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 200, 220, 0.3);
+            animation: flash 0.5s ease-out forwards;
+        }
+        
+        @keyframes walkBoy {
+            0% { left: 0; transform: scaleX(1); }
+            40% { left: 120px; transform: scaleX(1); }
+            50% { left: 150px; transform: scaleX(1); }
+            60% { left: 120px; transform: scaleX(1); }
+            100% { left: 0; transform: scaleX(1); }
+        }
+        @keyframes walkGirl {
+            0% { right: 0; transform: scaleX(1); }
+            40% { right: 120px; transform: scaleX(1); }
+            50% { right: 150px; transform: scaleX(1); }
+            60% { right: 120px; transform: scaleX(1); }
+            100% { right: 0; transform: scaleX(1); }
+        }
+        @keyframes kissHeart {
+            0% { transform: translateX(-50%) scale(1); opacity: 0.8; }
+            50% { transform: translateX(-50%) scale(1.3); opacity: 1; }
+            100% { transform: translateX(-50%) scale(1); opacity: 0.8; }
+        }
+        
+        @keyframes explosion {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            30% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            80% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes firework {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--dx)*2), calc(-50% + var(--dy)*2)) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes flash {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        
+        .page-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .floating-heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            animation: floatUp 8s linear forwards;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            user-select: none;
+            z-index: 2;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="pageHearts" class="page-hearts"></div>
+
+    <div class="container">
+        <div id="page1" class="page active">
+            <button class="enter-btn" onclick="showEnvelope()">
+                ❤️ Нажми сюда ❤️
+            </button>
+        </div>
+
+        <div id="page2" class="page">
+            <div class="envelope-container">
+                <div class="envelope" onclick="showMessage()">
+                    <div class="heart">❤️</div>
+                </div>
+            </div>
+            
+            <!-- НОВАЯ ОБЕРТКА ДЛЯ ПАРЫ И ВЗРЫВА -->
+            <div class="couple-wrapper">
+                <!-- Контейнер для взрыва (будет позади) -->
+                <div id="explosionInnerContainer" class="explosion-inner-container"></div>
+                
+                <!-- Контейнер для пары (будет спереди) -->
+                <div class="couple-container">
+                    <div class="boy" id="boy">👦</div>
+                    <div class="girl" id="girl">👧</div>
+                    <div class="boy-kiss" id="boyKiss">👦❤️</div>
+                    <div class="girl-kiss" id="girlKiss">👧❤️</div>
+                    <div class="kiss-heart" id="kissHeart">💋</div>
+                </div>
+            </div>
+            
+            <div id="loveMessage" class="message">
+                Володя, ты моя сладкая валентинка! ❤️
+            </div>
+        </div>
+    </div>
+
+    <script>
+        startPageHearts();
+
+        function showEnvelope() {
+            document.getElementById('page1').classList.remove('active');
+            document.getElementById('page2').classList.add('active');
+            
+            startCoupleAnimation();
+        }
+
+        function showMessage() {
+            const message = document.getElementById('loveMessage');
+            message.style.display = 'block';
+            
+            const envelope = document.querySelector('.envelope');
+            envelope.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                envelope.style.transform = 'scale(1)';
+            }, 200);
+            
+            createInnerExplosion(); // Взрыв внутри контейнера с парой
+        }
+        
+        function startPageHearts() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => createPageHeart(), i * 200);
+            }
+            
+            setInterval(() => {
+                if (document.getElementById('page2').classList.contains('active') || 
+                    document.getElementById('page1').classList.contains('active')) {
+                    createPageHeart();
+                }
+            }, 1500);
+        }
+        
+        function createPageHeart() {
+            const heartsContainer = document.getElementById('pageHearts');
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            
+            const hearts = ['❤️', '💖', '💕', '💗', '💓', '💘', '💝', '💞', '❣️'];
+            heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+            
+            const size = 15 + Math.floor(Math.random() * 25);
+            heart.style.fontSize = size + 'px';
+            
+            heart.style.left = Math.random() * 100 + '%';
+            
+            heart.style.animationDelay = Math.random() * 3 + 's';
+            
+            const duration = 5 + Math.random() * 8;
+            heart.style.animation = `floatUp ${duration}s linear forwards`;
+            
+            heartsContainer.appendChild(heart);
+            
+            setTimeout(() => {
+                if (heart.parentNode) {
+                    heart.remove();
+                }
+            }, duration * 1000 + 1000);
+        }
+        
+        // НОВАЯ ФУНКЦИЯ: взрыв внутри контейнера с парой
+        function createInnerExplosion() {
+            const container = document.getElementById('explosionInnerContainer');
+            
+            // Очищаем контейнер
+            while (container.firstChild) {
+                container.removeChild(container.firstChild);
+            }
+            
+            // Вспышка
+            const flash = document.createElement('div');
+            flash.className = 'explosion-flash-inner';
+            container.appendChild(flash);
+            
+            // Большое сердечко
+            const bigHeart = document.createElement('div');
+            bigHeart.className = 'explosion-heart-inner';
+            bigHeart.innerHTML = '❤️';
+            container.appendChild(bigHeart);
+            
+            // Маленькие сердечки
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => createInnerFireworkHeart(i), i * 50);
+            }
+            
+            // Удаляем через 1.5 секунды
+            setTimeout(() => {
+                while (container.firstChild) {
+                    container.removeChild(container.firstChild);
+                }
+            }, 1500);
+        }
+        
+        // НОВАЯ ФУНКЦИЯ: маленькие сердечки внутри контейнера
+        function createInnerFireworkHeart(index) {
+            const container = document.getElementById('explosionInnerContainer');
+            const heart = document.createElement('div');
+            heart.className = 'firework-heart-inner';
+            
+            const hearts = ['❤️', '💖', '💕', '💗', '💓', '💘', '💝', '💞'];
+            heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+            
+            const size = 15 + Math.floor(Math.random() * 20);
+            heart.style.fontSize = size + 'px';
+            
+            const angle = (index * 12) % 360; 
+            const distance = 150 + Math.random() * 100;
+            const dx = Math.cos(angle * Math.PI / 180) * distance;
+            const dy = Math.sin(angle * Math.PI / 180) * distance;
+            
+            heart.style.setProperty('--dx', dx + 'px');
+            heart.style.setProperty('--dy', dy + 'px');
+            
+            heart.style.left = '50%';
+            heart.style.top = '50%';
+            
+            heart.style.animationDelay = Math.random() * 0.2 + 's';
+            
+            container.appendChild(heart);
+        }
+        
+        function startCoupleAnimation() {
+            const boy = document.getElementById('boy');
+            const girl = document.getElementById('girl');
+            const boyKiss = document.getElementById('boyKiss');
+            const girlKiss = document.getElementById('girlKiss');
+            const kissHeart = document.getElementById('kissHeart');
+            
+            setInterval(() => {
+                if (document.getElementById('page2').classList.contains('active')) {
+                    boy.style.animation = 'walkBoy 4s ease-in-out forwards';
+                    girl.style.animation = 'walkGirl 4s ease-in-out forwards';
+                    
+                    setTimeout(() => {
+                        boy.style.opacity = '0';
+                        girl.style.opacity = '0';
+                        boyKiss.style.opacity = '1';
+                        girlKiss.style.opacity = '1';
+                        kissHeart.style.opacity = '1';
+                        
+                        // ВЗРЫВ ВНУТРИ КОНТЕЙНЕРА (позади пары)
+                        createInnerExplosion();
+                        
+                        for (let i = 0; i < 15; i++) {
+                            setTimeout(() => createPageHeart(), i * 50);
+                        }
+                    }, 2000);
+                    
+                    setTimeout(() => {
+                        boy.style.opacity = '1';
+                        girl.style.opacity = '1';
+                        boyKiss.style.opacity = '0';
+                        girlKiss.style.opacity = '0';
+                        kissHeart.style.opacity = '0';
+                        
+                        boy.style.animation = 'none';
+                        girl.style.animation = 'none';
+                        
+                        setTimeout(() => {
+                            boy.style.animation = 'walkBoy 4s ease-in-out forwards';
+                            girl.style.animation = 'walkGirl 4s ease-in-out forwards';
+                        }, 100);
+                    }, 3000);
+                }
+            }, 6000); 
+        }
+        
+        window.onload = function() {
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => createPageHeart(), i * 100);
+            }
+        };
+    </script>
+</body>
+</html>
